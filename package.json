@@ -3,7 +3,9 @@
   "version": "4.0.0",
   "private": true,
   "scripts": {
-    "start": "node --use-system-ca --env-file=.env server.js"
+    "start": "node --use-system-ca --env-file-if-exists=.env server.js",
+    "start:cloud": "node server.js",
+    "check": "node --check server.js && node --check attachments.js && node --check public/app.js"
   },
   "dependencies": {
     "express": "^4.21.2",
@@ -13,7 +15,8 @@
     "node-unrar-js": "^2.0.0",
     "marked": "^18.0.14",
     "dompurify": "^3.4.16",
-    "@highlightjs/cdn-assets": "^11.12.0"
+    "@highlightjs/cdn-assets": "^11.12.0",
+    "express-rate-limit": "^8.0.0"
   },
   "engines": {
     "node": ">=22.19.0"

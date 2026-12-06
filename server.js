@@ -7,6 +7,34 @@ const app = express();
 const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
 const key = process.env.DEEPSEEK_API_KEY?.trim();
 const client = key ? new OpenAI({apiKey:key,baseURL:process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1',timeout:120000,maxRetries:0}) : null;
+
+// Hosted instances must authenticate before processing uploads or API calls.
+const crypto = require('node:crypto');
+const hosted = process.env.RENDER === 'true' || process.env.HOST === '0.0.0.0';
+const password = process.env.DEMO_PASSWORD || '';
+if (hosted && (!key || password.length < 16)) {
+ throw new Error('Hosted deployment requires DEEPSEEK_API_KEY and DEMO_PASSWORD (at least 16 characters).');
+}
+app.get('/health', (req,res)=>res.json({status:'ok'}));
+const digest = value => crypto.createHash('sha256').update(value).digest();
+app.use((req,res,next)=>{
+ if (!hosted && !password) return next();
+ const expected = 'Basic '+Buffer.from('demo:'+password).toString('base64');
+ if (crypto.timingSafeEqual(digest(req.headers.authorization || ''),digest(expected))) {
+  res.set('Cache-Control','no-store');
+  return next();
+ }
+ res.set('WWW-Authenticate','Basic realm="AI Chat", charset="UTF-8"');
+ return res.status(401).send('Authentication required.');
+});
+// Global per-instance quotas; reset on process restart.
+const rateLimit = require('express-rate-limit');
+const limiter = (limit) => rateLimit({windowMs:60000,limit,standardHeaders:'draft-7',legacyHeaders:false,keyGenerator:()=> 'global',message:{error:'Too many requests. Try again later.'}});
+if (hosted) {
+ app.use('/api/chat',limiter(6));
+ app.use('/api/attachments',limiter(4));
+}
+
 app.use(express.json({limit:'32mb'}));
 const vendorFiles = {
  'marked.js': 'marked/lib/marked.umd.js',
@@ -43,5 +71,5 @@ app.post('/api/chat',async(req,res)=>{
  }catch(e){let c=e;while(c){console.error(c.name,c.code,c.status,c.message);c=c.cause;}const s=Number.isInteger(e.status)&&e.status>=400&&e.status<600?e.status:502;res.status(s).json({error:`خطا در ارتباط با DeepSeek (${s})`});}
 });
 app.use((e,req,res,next)=>res.status(e instanceof multer.MulterError?400:500).json({error:e instanceof multer.MulterError?'حداکثر ۵ فایل، هر فایل ۱۰ مگابایت.':'خطا در پردازش درخواست.'}));
-if(require.main===module)app.listen(Number(process.env.PORT||3000),'127.0.0.1',()=>console.log('DeepSeek:',model,'Key loaded:',!!key,'http://localhost:'+ (process.env.PORT||3000)));
+if(require.main===module)app.listen(Number(process.env.PORT||3000),process.env.HOST || (hosted ? '0.0.0.0' : '127.0.0.1'),()=>console.log('DeepSeek:',model,'Key loaded:',!!key,'Port:',process.env.PORT||3000));
 module.exports=app;
