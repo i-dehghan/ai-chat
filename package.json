@@ -1,6 +1,6 @@
 {
   "name": "ai-chat-files",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "scripts": {
     "start": "node --use-system-ca --env-file-if-exists=.env server.js",

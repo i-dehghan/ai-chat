@@ -15,11 +15,11 @@ services:
         value: production
       - key: HOST
         value: "0.0.0.0"
-      - key: DEEPSEEK_BASE_URL
-        value: https://api.deepseek.com/v1
-      - key: DEEPSEEK_MODEL
-        value: deepseek-v4-pro
-      - key: DEEPSEEK_API_KEY
+      - key: GAPGPT_BASE_URL
+        value: https://api.gapgpt.ir/v1
+      - key: GAPGPT_MODEL
+        value: gapgpt-deepseek-v4.1-flash
+      - key: GAPGPT_API_KEY
         sync: false
       - key: DEMO_PASSWORD
         sync: false

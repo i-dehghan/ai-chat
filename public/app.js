@@ -33,7 +33,7 @@ function copyButton(text, label) {
 function renderAnswer(el, raw, model) {
  el.replaceChildren(); el.classList.add('formatted-answer');
  const header=document.createElement('div'); header.className='answer-header';
- const name=document.createElement('span'); name.textContent=model||'DeepSeek';
+ const name=document.createElement('span'); name.textContent=model||'GapGPT';
  header.append(name,copyButton(raw,'کپی پاسخ'));
  const content=document.createElement('div'); content.className='markdown-body';
  if(window.marked && window.DOMPurify) {
