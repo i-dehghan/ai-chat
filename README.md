@@ -28,3 +28,7 @@ Create a Blueprint from this repository and select the free plan. Enter your aut
 ## GapGPT configuration
 
 The default model is `gapgpt-deepseek-v4.1-flash` via `https://api.gapgpt.ir/v1` and `client.responses.create`. Set `GAPGPT_API_KEY` locally or in the hosting dashboard. `GAPGPT_IMAGE_MODEL` is optional and must be a verified image-capable Responses API model; no image model is assumed. The server translates image attachments into Responses API input parts. The previous DeepSeek environment variables are no longer used. Revoke any previously exposed API keys; removing a key from the latest commit does not erase Git history. API pricing, account eligibility, optional parameter support and live requests have not been verified. This migration does not imply free API usage.
+
+## Troubleshooting HTTP 403
+
+Check the provider dashboard for API key permissions, model availability and service restrictions. The application does not retry or bypass access denials. Server logs include the upstream error message, model, code and request ID with common credential patterns redacted. Keep the output token limit enabled to constrain usage. A live API test is required to establish whether access is restored.
